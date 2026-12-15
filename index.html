@@ -1062,6 +1062,40 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
     .settings-home-list{max-width:560px}
   }
 </style>
+
+<style id="chat-history-search-styles">
+#chatHistorySearchModal{z-index:220!important;padding:18px!important;}
+#chatHistorySearchModal>.chat-history-search-modal{
+  width:min(92vw,440px)!important;max-width:440px!important;max-height:min(82vh,760px)!important;
+  display:flex!important;flex-direction:column!important;gap:14px!important;overflow:hidden!important;
+  padding:20px!important;border-radius:26px!important;
+}
+#chatHistorySearchModal .chat-history-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;}
+#chatHistorySearchModal .chat-history-search-heading{min-width:0;}
+#chatHistorySearchModal .chat-history-search-title{margin:0!important;text-align:left!important;font-size:19px!important;font-weight:750!important;}
+#chatHistorySearchModal .chat-history-search-subtitle{margin-top:4px;font-size:12px;color:#8b91a0;letter-spacing:.02em;}
+#chatHistorySearchModal .chat-history-search-close{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(148,155,175,.18);border-radius:50%;background:rgba(255,255,255,.62);color:#72798a;font-size:25px;line-height:1;display:grid;place-items:center;}
+#chatHistorySearchModal .chat-history-search-field{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 12px;border:1px solid rgba(150,158,179,.26);border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 1px 3px rgba(48,55,78,.045);flex:0 0 auto;}
+#chatHistorySearchModal .chat-history-search-field svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:#8b92a2;stroke-width:1.8;stroke-linecap:round;}
+#chatHistorySearchModal .chat-history-search-field input{width:auto!important;min-width:0;flex:1;margin:0!important;padding:11px 0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:15px!important;color:#34394a!important;}
+#chatHistorySearchModal .chat-history-search-field input::-webkit-search-cancel-button{-webkit-appearance:none;}
+#chatHistorySearchModal #clearChatHistorySearchBtn{width:25px;height:25px;flex:0 0 25px;border:0;border-radius:50%;background:rgba(120,128,148,.13);color:#737b8c;font-size:19px;line-height:1;}
+#chatHistorySearchModal #clearChatHistorySearchBtn[hidden]{display:none!important;}
+#chatHistorySearchModal .chat-history-search-count{min-height:17px;font-size:12px;color:#9298a6;flex:0 0 auto;}
+#chatHistorySearchModal .chat-history-search-results{min-height:88px;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:1px 3px 4px 1px;-webkit-overflow-scrolling:touch;}
+#chatHistorySearchModal .chat-history-search-result{display:flex;flex-direction:column;gap:7px;width:100%;padding:12px 13px;border:1px solid rgba(255,255,255,.86);border-radius:16px;background:rgba(255,255,255,.57);box-shadow:0 4px 13px rgba(55,63,92,.055);text-align:left;color:#3d4352;cursor:pointer;}
+#chatHistorySearchModal .chat-history-search-result:active{transform:scale(.99);background:rgba(255,255,255,.83);}
+#chatHistorySearchModal .chat-history-search-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#9299a8;}
+#chatHistorySearchModal .chat-history-search-sender{font-weight:700;color:#697184;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#chatHistorySearchModal .chat-history-search-snippet{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:#444a59;}
+#chatHistorySearchModal .chat-history-search-snippet mark{padding:0 2px;border-radius:4px;background:rgba(255,220,112,.58);color:#51452a;font-weight:750;}
+#chatHistorySearchModal .chat-history-search-empty{padding:25px 14px;text-align:center;font-size:13px;line-height:1.65;color:#9298a6;background:rgba(255,255,255,.34);border:1px dashed rgba(145,153,174,.27);border-radius:16px;}
+.chat-history-search-target{animation:chatHistorySearchPulse 1.45s ease-in-out 2;}
+@keyframes chatHistorySearchPulse{0%,100%{filter:none;}35%,70%{filter:drop-shadow(0 0 9px rgba(80,167,190,.72));}}
+@media(max-height:560px){#chatHistorySearchModal>.chat-history-search-modal{max-height:90vh!important;}#chatHistorySearchModal .chat-history-search-results{max-height:38vh;}}
+@media(prefers-reduced-motion:reduce){.chat-history-search-target{animation:none;outline:2px solid rgba(80,167,190,.65);outline-offset:3px;border-radius:14px;}}
+</style>
+
 </head>
 <body>
 
@@ -1210,9 +1244,31 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
       <button class="menu-item" id="menuStorageManager">存储管理 / 数据备份</button>
       <button class="menu-item" id="menuShortcutIcon">桌面快捷方式图标</button>
       <button class="menu-item" id="menuFullscreen">全屏</button>
+      <button class="menu-item" id="menuSearchHistory">搜索聊天记录</button>
       <button class="menu-item" id="menuGroupManage" style="display:none">群聊管理</button>
       <button class="menu-item" id="menuClear">清空当前聊天</button>    
       <button class="menu-item danger" id="menuDeleteSession">删除当前会话</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="chatHistorySearchModal" aria-hidden="true">
+  <div class="modal glass-modal chat-history-search-modal" role="dialog" aria-modal="true" aria-labelledby="chatHistorySearchTitle">
+    <div class="chat-history-search-head">
+      <div class="chat-history-search-heading">
+        <h3 id="chatHistorySearchTitle" class="chat-history-search-title">搜索聊天记录</h3>
+        <div class="chat-history-search-subtitle">仅搜索当前聊天</div>
+      </div>
+      <button type="button" class="chat-history-search-close" id="closeChatHistorySearchBtn" aria-label="关闭搜索">×</button>
+    </div>
+    <div class="chat-history-search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      <input id="chatHistorySearchInput" type="search" placeholder="输入关键词搜索消息" autocomplete="off" enterkeyhint="search" aria-label="搜索当前聊天记录">
+      <button type="button" id="clearChatHistorySearchBtn" aria-label="清空关键词" hidden>×</button>
+    </div>
+    <div class="chat-history-search-count" id="chatHistorySearchCount" aria-live="polite">输入关键词，查找当前聊天中的消息</div>
+    <div class="chat-history-search-results" id="chatHistorySearchResults" aria-live="polite">
+      <div class="chat-history-search-empty">输入关键词即可搜索，不会搜索其他角色或会话。</div>
     </div>
   </div>
 </div>
@@ -6567,7 +6623,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
     {title:'转账',text:'这里可以发送网页内的剧情互动转账卡片，不会进行真实付款。',target:'#quickTransfer',next:function(){hide('quickActionsModal')}},
     {title:'输入消息',text:'在这里输入你想发送的文字。输入框会随着内容适当扩展。',target:'#messageInput'},
     {title:'分行发送标记',text:'点击「|」可以插入分隔标记，让一段文字按标记拆分成多条独立消息发送。',target:'#insertSeparatorBtn'},
-    {title:'发送消息',text:'准备好内容后，点击发送按钮即可发送。另外长按发送键也可触发角色回复。',target:'#sendBtn'},
+    {title:'发送消息',text:'准备好内容后，点击发送按钮即可发送。',target:'#sendBtn'},
     {title:'聊天菜单',text:'这里是当前单聊或群聊的操作菜单。单聊部分的介绍到这里就结束了。下一步会先退出聊天页面，再单独进入设置页面，不会把聊天和设置并排显示。',target:'#menuBtn',next:function(){if(byId('menuBtn'))byId('menuBtn').click()}},
     {title:'进入设置页面',text:'单聊介绍已经完成。现在切换到独立的设置页面，接下来介绍 API、世界书、存储管理和新手教程的位置。',target:'#menuModal',next:function(){hide('menuModal');hide('quickActionsModal');showContactPage();openSettingsHome()}},
     {title:'设置主页',text:'设置是独立页面，和聊天页面不会同时分屏显示。点击下面的各个项目，可以进入对应的功能页面；完成引导后也可以随时返回聊天。',target:'#settingsHomePage'},
@@ -6714,6 +6770,173 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
 .dark .web-source-card{background:rgba(10,16,27,.35);border-color:rgba(220,230,250,.10)}
 @media(prefers-reduced-transparency:reduce){.storage-summary-box,.storage-backup-block,.knowledge-card{background:#f4f5f9!important}.dark .storage-summary-box,.dark .storage-backup-block,.dark .knowledge-card{background:#202736!important}}
 </style>
+<script type="application/x-deferred-chat-script" id="chat-history-search-feature">
+(function(){
+  'use strict';
+  var modal=$('chatHistorySearchModal');
+  var input=$('chatHistorySearchInput');
+  var results=$('chatHistorySearchResults');
+  var count=$('chatHistorySearchCount');
+  var clearBtn=$('clearChatHistorySearchBtn');
+  var openBtn=$('menuSearchHistory');
+  var closeBtn=$('closeChatHistorySearchBtn');
+  if(!modal||!input||!results||!count||!openBtn||!closeBtn)return;
+
+  function closeSearch(){
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+    if(document.activeElement===input)input.blur();
+  }
+
+  function getRecordText(record){
+    if(!record||typeof record!=='object')return '';
+    var pieces=[];
+    if(typeof record.content==='string'&&record.content.trim())pieces.push(record.content);
+    if(record.eventName)pieces.push(String(record.eventName));
+    if(record.senderName)pieces.push(String(record.senderName));
+    if(record.quotedMessage&&record.quotedMessage.content)pieces.push(String(record.quotedMessage.content));
+    if(record.payment){
+      if(record.payment.note)pieces.push(String(record.payment.note));
+      if(record.payment.resultText)pieces.push(String(record.payment.resultText));
+      if(record.payment.status)pieces.push(String(record.payment.status));
+      if(record.payment.amount!==undefined&&record.payment.amount!==null)pieces.push(String(record.payment.amount));
+    }
+    if(record.imageData)pieces.push('图片消息');
+    if(record.sticker)pieces.push('表情包消息');
+    return pieces.join(' ').replace(/[\r\n|]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+
+  function getSenderLabel(record){
+    if(record&&record.displayType==='event')return '系统消息';
+    if(record&&record.role==='user')return '我';
+    if(record&&record.senderName)return String(record.senderName);
+    return String(aiName||'角色');
+  }
+
+  function appendHighlightedText(host,text,query){
+    var source=String(text||'');
+    var lower=source.toLocaleLowerCase();
+    var needle=String(query||'').toLocaleLowerCase();
+    if(!needle){host.textContent=source;return;}
+    var from=0,at;
+    while((at=lower.indexOf(needle,from))!==-1){
+      if(at>from)host.appendChild(document.createTextNode(source.slice(from,at)));
+      var mark=document.createElement('mark');
+      mark.textContent=source.slice(at,at+needle.length);
+      host.appendChild(mark);
+      from=at+needle.length;
+      if(from>=source.length)break;
+    }
+    if(from<source.length)host.appendChild(document.createTextNode(source.slice(from)));
+  }
+
+  function makeSnippet(text,query){
+    var source=String(text||'');
+    var at=source.toLocaleLowerCase().indexOf(String(query||'').toLocaleLowerCase());
+    if(at<0)return source.slice(0,112);
+    var start=Math.max(0,at-34);
+    var end=Math.min(source.length,at+query.length+62);
+    return (start>0?'…':'')+source.slice(start,end)+(end<source.length?'…':'');
+  }
+
+  function renderResults(rawQuery){
+    var query=String(rawQuery||'').trim();
+    results.innerHTML='';
+    clearBtn.hidden=!query;
+    if(!query){
+      count.textContent='输入关键词，查找当前聊天中的消息';
+      var empty=document.createElement('div');
+      empty.className='chat-history-search-empty';
+      empty.textContent='支持搜索文字内容，只查找当前打开的聊天。';
+      results.appendChild(empty);
+      return;
+    }
+
+    var needle=query.toLocaleLowerCase();
+    var found=[];
+    for(var i=chatHistory.length-1;i>=0;i--){
+      var record=chatHistory[i];
+      var body=getRecordText(record);
+      if(body.toLocaleLowerCase().indexOf(needle)!==-1){
+        found.push({index:i,record:record,body:body});
+      }
+    }
+    count.textContent=found.length?'找到 '+found.length+' 条匹配消息':'没有找到匹配的聊天消息';
+    if(!found.length){
+      var none=document.createElement('div');
+      none.className='chat-history-search-empty';
+      none.textContent='没有找到“'+query+'”。试试更短的关键词。';
+      results.appendChild(none);
+      return;
+    }
+
+    var displayLimit=80;
+    found.slice(0,displayLimit).forEach(function(hit){
+      var button=document.createElement('button');
+      button.type='button';
+      button.className='chat-history-search-result';
+      button.setAttribute('aria-label','跳转到第 '+(hit.index+1)+' 条消息');
+      var meta=document.createElement('span');
+      meta.className='chat-history-search-meta';
+      var sender=document.createElement('span');
+      sender.className='chat-history-search-sender';
+      sender.textContent=getSenderLabel(hit.record);
+      var time=document.createElement('span');
+      time.textContent=hit.record&&hit.record.time?String(hit.record.time):('第 '+(hit.index+1)+' 条');
+      meta.append(sender,time);
+      var snippet=document.createElement('span');
+      snippet.className='chat-history-search-snippet';
+      appendHighlightedText(snippet,makeSnippet(hit.body,query),query);
+      button.append(meta,snippet);
+      button.addEventListener('click',function(){jumpToMessage(hit.index);});
+      results.appendChild(button);
+    });
+    if(found.length>displayLimit){
+      var note=document.createElement('div');
+      note.className='chat-history-search-empty';
+      note.textContent='结果较多，当前先显示最近 '+displayLimit+' 条，请缩小关键词范围。';
+      results.appendChild(note);
+    }
+  }
+
+  function jumpToMessage(index){
+    closeSearch();
+    setTimeout(function(){
+      var target=Array.isArray(messageElements)?messageElements[index]:null;
+      if(!target||!target.isConnected||String(target.dataset.index)!==String(index)){
+        target=chatArea.querySelector('[data-index="'+index+'"]');
+      }
+      if(!target)return;
+      chatArea.querySelectorAll('.chat-history-search-target').forEach(function(node){node.classList.remove('chat-history-search-target');});
+      var areaRect=chatArea.getBoundingClientRect();
+      var targetRect=target.getBoundingClientRect();
+      var nextTop=chatArea.scrollTop+(targetRect.top-areaRect.top)-(chatArea.clientHeight-targetRect.height)/2;
+      chatArea.scrollTo({top:Math.max(0,nextTop),behavior:'smooth'});
+      target.classList.remove('chat-history-search-target');
+      void target.offsetWidth;
+      target.classList.add('chat-history-search-target');
+      setTimeout(function(){if(target&&target.classList)target.classList.remove('chat-history-search-target');},3100);
+    },80);
+  }
+
+  openBtn.addEventListener('click',function(){
+    if(menuModal)menuModal.classList.remove('show');
+    input.value='';
+    renderResults('');
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+    setTimeout(function(){try{input.focus();}catch(e){}},180);
+  });
+  closeBtn.addEventListener('click',closeSearch);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeSearch();});
+  input.addEventListener('input',function(){renderResults(input.value);});
+  clearBtn.addEventListener('click',function(){input.value='';renderResults('');input.focus();});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&modal.classList.contains('show')){e.preventDefault();closeSearch();}
+  });
+})();
+</script>
+
 <script>
 (function(){
   'use strict';
@@ -7321,7 +7544,6 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
 .settings-home-page{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 .contact-page{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 .new-chat-btn{bottom:calc(93px + env(safe-area-inset-bottom))!important}
-
 .settings-route-page{z-index:3000!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;align-items:stretch!important;justify-content:center!important;background:rgba(246,248,252,.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .settings-route-page.show{display:flex!important}
 .settings-route-page>.modal{width:100%!important;max-width:760px!important;height:100%!important;max-height:100%!important;min-height:100%!important;margin:0 auto!important;padding:0 16px calc(22px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;overscroll-behavior:contain}
