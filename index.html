@@ -1322,7 +1322,7 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
     <label class="section-title" id="timeDisplayStyleLabel" style="display:block;margin-top:12px">时间显示样式</label>
     <div class="time-display-style-switch" id="timeDisplayStyleSelect" role="group" aria-label="时间显示样式">
       <button type="button" class="time-display-style-btn selected" id="messageTimeAvatarMode" data-time-display-mode="avatar" aria-pressed="true">头像下方时分秒</button>
-      <button type="button" class="time-display-style-btn" id="messageTimeCenterMode" data-time-display-mode="separator" aria-pressed="false">消息间隔居中</button>
+      <button type="button" class="time-display-style-btn" id="messageTimeCenterMode" data-time-display-mode="separator" aria-pressed="false">时间居中</button>
     </div>
     <div class="time-settings-buttons">
       <button type="button" class="time-setting-option" id="aiTimeAwarenessOption" aria-pressed="false">
@@ -8229,6 +8229,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
 .update-notice-check{
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:8px;
   margin:17px 2px 13px;
   font-size:12px;
@@ -8261,40 +8262,45 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   border-color:rgba(255,255,255,.09);
 }
 </style>
-
-<!-- 更新公告弹窗 -->
+  
 <div id="updateNoticeModal" class="update-notice-overlay">
   <div class="update-notice-box">
 
     <div class="update-notice-top">
-      <span>✨ 更新公告</span>
+      <span>更新</span>
       <span class="update-notice-tag">NEW</span>
     </div>
 
-    <h2>✨ 全新内容更新</h2>
+    <h2>新增功能</h2>
 
     <div class="update-notice-content">
-      <h4>📖 世界书功能优化</h4>
+
+      <h4>💬 角色主动消息</h4>
       <ul>
-        <li>重新调整世界书管理界面，操作更加直观。</li>
-        <li>新增角色专属世界书选择，可以为不同角色配置对应的世界书。</li>
-        <li>优化世界书条目管理，让内容查找和编辑更加方便。</li>
+        <li>新增角色主动发送消息功能，让角色可以主动开启聊天。</li>
       </ul>
 
-      <h4 style="margin-top:16px;">🔍 新增聊天记录搜索</h4>
+      <h4 style="margin-top:16px;">🕒 时间样式调整</h4>
       <ul>
-        <li>可以搜索当前聊天中的历史消息，快速找到之前聊过的内容。</li>
-        <li>点击搜索结果即可跳转到对应消息，并短暂高亮显示。</li>
-        <li>支持搜索消息内容、发送者名称以及部分引用和转账信息。</li>
+        <li>调整聊天消息的时间显示样式。</li>
       </ul>
 
-      <h4 style="margin-top:16px;">💡 小提示</h4>
+      <h4 style="margin-top:16px;">📖 世界书搜索</h4>
       <ul>
-        <li>聊天记录搜索仅针对当前会话，不会搜索其他角色的聊天记录。</li>
-        <li>本次更新不会影响原有聊天内容及角色人设。</li>
+        <li>新增世界书搜索功能，可以更方便地查找世界书内容。</li>
       </ul>
 
-            <p style="margin-top:16px;text-align:center;color:#8b9ca5;font-size:12px;">
+      <h4 style="margin-top:16px;">📚 此前更新</h4>
+      <ul>
+        <li>优化世界书管理界面，操作更加直观。</li>
+        <li>新增角色专属世界书选择，可为不同角色配置对应世界书。</li>
+        <li>优化世界书条目管理，让查找和编辑更加方便。</li>
+        <li>新增聊天记录搜索，可快速查找当前会话中的历史消息。</li>
+        <li>点击搜索结果可跳转至对应消息并短暂高亮。</li>
+        <li>支持搜索消息内容、发送者名称及部分引用和转账信息。</li>
+      </ul>
+
+      <p style="margin-top:16px;text-align:center;color:#8b9ca5;font-size:12px;">
         感谢使用，祝你聊天愉快 ♡
       </p>
     </div>
