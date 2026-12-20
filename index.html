@@ -92,7 +92,6 @@ body.no-bg-image::after{background:var(--bg);opacity:1}
 .bubble{box-sizing:border-box;padding:9px 14px;border-radius:15px;font-size:13px;line-height:1.5;word-break:normal;overflow-wrap:anywhere;white-space:pre-wrap;border:2px solid transparent;box-shadow:0 1px 5px rgba(0,0,0,.1);cursor:pointer;user-select:none;-webkit-user-select:none}
 .message.user .bubble{background:var(--user-bubble-bg);border-color:var(--user-bubble-border);border-bottom-right-radius:6px;color:var(--user-bubble-text)}
 .message.ai .bubble{background:var(--ai-bubble-bg);border-color:var(--ai-bubble-border);border-bottom-left-radius:6px;color:var(--ai-bubble-text)}
-/* 拉黑标记绝对定位在原气泡上，不参与排版，不改变原有宽度与换行。 */
 .bubble.blacklist-marker-host{position:relative;overflow:visible}
 .blacklist-message-marker{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border:0;border-radius:50%;background:transparent;box-shadow:none;pointer-events:none}
 .blacklist-message-marker svg{display:block;width:20px;height:20px;overflow:visible}
@@ -937,7 +936,6 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
 </style>
 
 <style id="web1-glass-bubble-style">
-/* Transplanted from webpage 1: glass chat bubble appearance only. */
 .message.user .bubble.glass:not(.custom-bubble-image),
 .message.ai .bubble.glass:not(.custom-bubble-image){
   backdrop-filter:blur(var(--v26-glass-blur-5,5px)) saturate(var(--v26-glass-saturate-118,118%))!important;
@@ -971,7 +969,6 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
 </style>
 
 <style id="tutorial-and-action-wrap-fix">
-/* 教程页面 */
 .tutorial-inline-btn{margin:0 0 12px!important;background:linear-gradient(135deg,#7889e8,#8b70ce)!important;color:#fff!important}
 .tutorial-modal{width:min(94%,480px)!important;max-width:480px!important;max-height:88vh!important;padding:18px!important;overflow-y:auto!important}
 .tutorial-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -1002,7 +999,6 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
 .dark .api-tutorial-section h4,.dark .tutorial-detail-body{color:#e4e9f4}
 .dark .tutorial-warning{background:rgba(224,164,70,.13);color:#f1c77d!important}
 
-/* 首次打开的逐步引导：只突出当前目标，不阻断其他界面 */
 #firstRunTour{display:none;position:fixed;inset:0;z-index:3000;pointer-events:none}
 #firstRunTour.is-active{display:block}
 .tour-highlight{position:relative!important;z-index:1002!important;outline:3px solid rgba(139,151,255,.98)!important;outline-offset:3px!important;box-shadow:0 0 0 6px rgba(139,151,255,.22),0 0 0 9999px rgba(9,13,28,.58)!important}
@@ -2639,7 +2635,19 @@ function markAllSelectedColors(){
   markGroupSelected('aiBorderColors',aiBubbleBorder);markGroupSelected('aiBgColors',aiBubbleBg);markGroupSelected('aiTextColors',aiBubbleText);
   markGroupSelected('userBorderColors',userBubbleBorder);markGroupSelected('userBgColors',userBubbleBg);markGroupSelected('userTextColors',userBubbleText);
 }
-function isValidColor(c){return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(c)||/^rgba?\([\d\s,.\/]+\)$/i.test(c)||/^hsla?\([\d\s,%.]+\)$/i.test(c)||/^(linear-gradient|radial-gradient|conic-gradient)\(/i.test(c)||/^[a-zA-Z]+$/.test(c)||c==='transparent'}
+function isValidColor(value,allowGradient){
+  var c=String(value==null?'':value).trim();
+  if(!c)return false;
+  var gradient=/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(c);
+  if(window.CSS&&typeof window.CSS.supports==='function'){
+    if(window.CSS.supports('color',c))return true;
+    return !!(allowGradient&&gradient&&window.CSS.supports('background-image',c));
+  }
+  var probe=document.createElement('span');
+  if(allowGradient&&gradient){probe.style.backgroundImage=c;return probe.style.backgroundImage!=='';}
+  probe.style.color=c;
+  return probe.style.color!=='';
+}
 
 function updateModePills(){$('modeOnlinePill').classList.toggle('active',chatMode==='online');$('modeOfflinePill').classList.toggle('active',chatMode==='offline')}
 function showModeNotice(text){
@@ -3673,12 +3681,12 @@ function setupColorGroup(gid,setter){
     });
   });
 }
-function setupCustomColor(iid,bid,setter,label){
+function setupCustomColor(iid,bid,setter,label,allowGradient){
   $(bid).addEventListener('click',function(){
     var c=$(iid).value.trim();
     if(!c)return;
-    if(isValidColor(c)){setter(c);$(iid).value='';saveCurrentSessionState();alert(label+'已应用并保存！')}
-    else alert('无效的颜色格式！');
+    if(isValidColor(c,allowGradient===true)){setter(c);$(iid).value='';saveCurrentSessionState();alert(label+'已应用并保存！')}
+    else alert('无效的颜色格式！请检查颜色值是否为当前浏览器支持的 CSS 颜色。');
   });
 }
 setupColorGroup('aiBorderColors',function(v){aiBubbleBorder=v;applyAllBubbleColors()});
@@ -3688,10 +3696,10 @@ setupColorGroup('userBorderColors',function(v){userBubbleBorder=v;applyAllBubble
 setupColorGroup('userBgColors',function(v){userBubbleBg=v;applyAllBubbleColors()});
 setupColorGroup('userTextColors',function(v){userBubbleText=v;applyAllBubbleColors()});
 setupCustomColor('aiBorderCustomInput','aiBorderCustomBtn',function(v){aiBubbleBorder=v;applyAllBubbleColors();markAllSelectedColors()},'AI边框');
-setupCustomColor('aiBgCustomInput','aiBgCustomBtn',function(v){aiBubbleBg=v;applyAllBubbleColors();markAllSelectedColors()},'AI背景');
+setupCustomColor('aiBgCustomInput','aiBgCustomBtn',function(v){aiBubbleBg=v;applyAllBubbleColors();markAllSelectedColors()},'AI背景',true);
 setupCustomColor('aiTextCustomInput','aiTextCustomBtn',function(v){aiBubbleText=v;applyAllBubbleColors();markAllSelectedColors()},'AI文字');
 setupCustomColor('userBorderCustomInput','userBorderCustomBtn',function(v){userBubbleBorder=v;applyAllBubbleColors();markAllSelectedColors()},'你的边框');
-setupCustomColor('userBgCustomInput','userBgCustomBtn',function(v){userBubbleBg=v;applyAllBubbleColors();markAllSelectedColors()},'你的背景');
+setupCustomColor('userBgCustomInput','userBgCustomBtn',function(v){userBubbleBg=v;applyAllBubbleColors();markAllSelectedColors()},'你的背景',true);
 setupCustomColor('userTextCustomInput','userTextCustomBtn',function(v){userBubbleText=v;applyAllBubbleColors();markAllSelectedColors()},'你的文字');
 
 userAvatarBtn.addEventListener('click',function(){$('menuUserSettings').click()});
@@ -7687,6 +7695,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
         var speaker=(cfg.type==='group'&&msg.senderName)?msg.senderName:(cfg.aiName||'AI 助手');
         messages.push({role:'assistant',content:(cfg.type==='group'?'【'+speaker+'】说：':'')+body+(msg.__messageId?'\n[内部引用定位ID:'+msg.__messageId+'，仅用于准确对应引用消息，不是聊天内容]':'' )});
       }else if(msg.role==='event'){
+        // UI-only status notices stay in local history and are not resent as model prompt text.
         return;
       }
     });
@@ -7854,45 +7863,23 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   function openDB(){
     return new Promise(function(resolve,reject){
       if(!('indexedDB' in window)){reject(new Error('当前浏览器不支持 IndexedDB'));return}
-      var req,settled=false;
-      function fail(error){if(settled)return;settled=true;reject(error||new Error('数据库打开失败'))}
-      try{req=window.indexedDB.open(DB_NAME,1)}catch(e){fail(e);return}
-      req.onupgradeneeded=function(){
-        var d=req.result;
-        if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE);
-      };
-      req.onsuccess=function(){
-        var opened=req.result;
-        if(settled){try{opened.close()}catch(e){};return}
-        if(!opened.objectStoreNames.contains(STORE)){try{opened.close()}catch(e){};fail(new Error('本地数据库中缺少聊天数据存储区，已暂停启动以保护旧数据'));return}
-        db=opened;
-        db.onversionchange=function(){
-          try{db.close()}catch(e){}
-          db=null;
-          window.__chatStorageVersionChanged=true;
-        };
-        settled=true;resolve(db);
-      };
-      req.onerror=function(){fail(req.error||new Error('数据库打开失败'))};
-      req.onblocked=function(){fail(new Error('数据库被其他网页标签占用。请关闭其他 Safari 标签页后，再重新打开聊天网页。'))};
+      var req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=function(){var d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE)};
+      req.onsuccess=function(){db=req.result;resolve(db)};
+      req.onerror=function(){reject(req.error||new Error('数据库打开失败'))};
+      req.onblocked=function(){reject(new Error('数据库被其他页面占用，请关闭其他网页标签后重试'))};
     });
   }
   function allRecords(){
     return new Promise(function(resolve,reject){
-      var tx,keys,vals;
-      try{tx=db.transaction(STORE,'readonly');var st=tx.objectStore(STORE);keys=st.getAllKeys();vals=st.getAll()}
-      catch(e){reject(e);return}
-      tx.oncomplete=function(){
-        try{var out=Object.create(null);keys.result.forEach(function(k,i){out[String(k)]=vals.result[i]});resolve(out)}
-        catch(e){reject(e)}
-      };
-      tx.onerror=function(){reject(tx.error||new Error('读取本地聊天数据库失败'))};
-      tx.onabort=function(){reject(tx.error||new Error('读取本地聊天数据库时事务中断'))};
+      var tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),keys=st.getAllKeys(),vals=st.getAll();
+      tx.oncomplete=function(){var out={};keys.result.forEach(function(k,i){out[String(k)]=vals.result[i]});resolve(out)};
+      tx.onerror=function(){reject(tx.error)};
     });
   }
   function writeDB(k,v){
     return new Promise(function(resolve,reject){
-      if(!db){reject(new Error('IndexedDB 当前不可用'));return}
+      if(!db){reject(new Error('IndexedDB 不可用'));return}
       try{
         var tx=db.transaction(STORE,'readwrite');
         tx.objectStore(STORE).put(String(v),String(k));
@@ -7904,69 +7891,21 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   }
   function deleteDB(k){
     if(!db)return;
-    try{
-      var tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).delete(String(k));
-      tx.onerror=function(){console.error('删除 IndexedDB 数据失败：',tx.error)};
-    }catch(e){console.error('删除 IndexedDB 数据失败：',e)}
-  }
-  function recoverSessionIndex(records){
-    var raw=originalGet.call(localStorage,'sessions'),parsed=null,valid=false;
-    if(raw!==null){try{parsed=JSON.parse(raw);valid=Array.isArray(parsed)}catch(e){valid=false}}
-    if(valid)return;
-    var ids=[],seen=Object.create(null);
-    function add(id){id=String(id||'');if(id&&!seen[id]){seen[id]=true;ids.push(id)}}
-    var current=originalGet.call(localStorage,'currentSessionId');
-    Object.keys(records).forEach(function(k){
-      if(k.indexOf('sessionConfig_')===0)add(k.slice('sessionConfig_'.length));
-      else if(k.indexOf('chatHistory_')===0)add(k.slice('chatHistory_'.length));
-    });
-    for(var i=0;i<localStorage.length;i++){
-      var key=localStorage.key(i);
-      if(key&&key.indexOf('sessionConfig_')===0)add(key.slice('sessionConfig_'.length));
-      else if(key&&key.indexOf('chatHistory_')===0)add(key.slice('chatHistory_'.length));
-    }
-    if(ids.length){
-      originalSet.call(localStorage,'sessions',JSON.stringify(ids));
-      if(!current||ids.indexOf(current)<0)originalSet.call(localStorage,'currentSessionId',ids[0]);
-      console.warn('检测到会话索引缺失或损坏，已根据现存角色/聊天数据恢复索引。');
-      window.__chatStorageIndexRecovered=true;
-    }else if(raw!==null&&!valid){
-      throw new Error('会话索引格式异常，且暂时无法自动找到可恢复的会话。已暂停启动，避免创建空白数据覆盖现场。');
-    }
-  }
-  function validateCriticalRecords(source){
-    Object.keys(source).forEach(function(key){
-      if(!/^(chatHistory_|sessionConfig_|worldBooks_)/.test(key)&&key!=='localStickers')return;
-      var parsed;
-      try{parsed=JSON.parse(String(source[key]))}
-      catch(e){throw new Error('检测到本地数据无法解析：'+key+'。已暂停启动，避免把损坏的数据当成空白内容保存。')}
-      if(/^chatHistory_/.test(key)&&!Array.isArray(parsed))throw new Error('聊天记录数据格式异常：'+key+'。已暂停启动以保护原数据。');
-      if(key==='localStickers'&&!Array.isArray(parsed))throw new Error('表情包数据格式异常。已暂停启动以保护原数据。');
-      if(/^sessionConfig_/.test(key)&&(!parsed||typeof parsed!=='object'||Array.isArray(parsed)))throw new Error('角色资料格式异常：'+key+'。已暂停启动以保护原数据。');
-      if(/^worldBooks_/.test(key)&&(!parsed||typeof parsed!=='object'||Array.isArray(parsed)))throw new Error('世界书数据格式异常：'+key+'。已暂停启动以保护原数据。');
-    });
-  }
-  function showStorageWriteWarning(message){
-    window.__chatStorageWriteError=String(message||'未知存储错误');
-    console.error('聊天数据保存失败：',message);
-    if(window.__chatStorageWriteAlertShown)return;
-    window.__chatStorageWriteAlertShown=true;
-    alert('重要提醒：网页暂时无法保存部分聊天数据。请保持页面打开，尽快使用「设置 → 存储与备份」导出备份；在问题解决前不要清理 Safari 网站数据。');
+    try{db.transaction(STORE,'readwrite').objectStore(STORE).delete(String(k));}catch(e){console.error(e)}
   }
   function replaceLocalStorageMethods(){
     try{
       Object.defineProperty(Storage.prototype,'getItem',{configurable:true,writable:true,value:function(k){
-        k=String(k);if(this===localStorage&&cache.has(k))return cache.get(k);
+        k=String(k); if(this===localStorage && cache.has(k))return cache.get(k);
         return originalGet.call(this,k);
       }});
       Object.defineProperty(Storage.prototype,'setItem',{configurable:true,writable:true,value:function(k,v){
         k=String(k);v=String(v);
-        if(this===localStorage&&(cache.has(k)||isHeavyKey(k,v))){
+        if(this===localStorage && (cache.has(k)||isHeavyKey(k,v))){
           cache.set(k,v);
           writeDB(k,v).then(function(){try{originalRemove.call(localStorage,k)}catch(e){}}).catch(function(err){
-            console.error('IndexedDB 写入失败，尝试退回浏览器本地存储：',err);
-            try{originalSet.call(localStorage,k,v)}catch(fallbackError){showStorageWriteWarning(fallbackError&&fallbackError.message||fallbackError)}
+            console.error('IndexedDB 写入失败，尝试退回浏览器存储：',err);
+            try{originalSet.call(localStorage,k,v)}catch(fallbackError){console.error('本地存储也写入失败：',fallbackError)}
           });
           return;
         }
@@ -7974,74 +7913,30 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
       }});
       Object.defineProperty(Storage.prototype,'removeItem',{configurable:true,writable:true,value:function(k){
         k=String(k);
-        if(this===localStorage&&cache.has(k)){cache.delete(k);deleteDB(k);try{originalRemove.call(localStorage,k)}catch(e){};return}
+        if(this===localStorage && cache.has(k)){cache.delete(k);deleteDB(k);try{originalRemove.call(localStorage,k)}catch(e){};return}
         if(this===localStorage)deleteDB(k);
         return originalRemove.call(this,k);
       }});
-    }catch(e){
-      try{
-        Object.defineProperty(Storage.prototype,'getItem',{configurable:true,writable:true,value:originalGet});
-        Object.defineProperty(Storage.prototype,'setItem',{configurable:true,writable:true,value:originalSet});
-        Object.defineProperty(Storage.prototype,'removeItem',{configurable:true,writable:true,value:originalRemove});
-      }catch(restoreError){}
-      throw new Error('本地存储保护层安装失败：'+String(e&&e.message||e));
-    }
-  }
-  function requestPersistentStorage(){
-    try{
-      if(navigator.storage&&typeof navigator.storage.persist==='function'){
-        Promise.resolve(navigator.storage.persist()).then(function(granted){
-          window.__chatStoragePersistenceGranted=granted===true;
-        }).catch(function(e){console.warn('浏览器持久化存储申请未成功：',e)});
-      }
-    }catch(e){console.warn('浏览器不支持持久化存储申请：',e)}
+    }catch(e){console.warn('存储兼容层安装失败，将使用浏览器原生存储',e)}
   }
   function initStorage(){
-    window.__chatStorageReady=false;
     return openDB().then(allRecords).then(function(records){
       Object.keys(records).forEach(function(k){cache.set(k,String(records[k]))});
-      recoverSessionIndex(records);
       var migrate=[];
       for(var i=0;i<localStorage.length;i++){
         var k=localStorage.key(i),v=originalGet.call(localStorage,k);
-        if(k!==null&&isHeavyKey(k,v)){cache.set(k,v);migrate.push(k)}
+        if(k!==null && isHeavyKey(k,v)){cache.set(k,v);migrate.push(k)}
       }
-      validateCriticalRecords(cache);
-      return Promise.all(migrate.map(function(k){return writeDB(k,cache.get(k))})).then(function(){
-        migrate.forEach(function(k){try{originalRemove.call(localStorage,k)}catch(e){console.warn('迁移后清理旧副本失败，保留原副本：',k,e)}});
-        return records;
-      });
+      return Promise.all(migrate.map(function(k){return writeDB(k,cache.get(k))})).then(function(){migrate.forEach(function(k){try{originalRemove.call(localStorage,k)}catch(e){}})});
     }).then(function(){
       replaceLocalStorageMethods();
       window.__chatStorageReady=true;
       window.__chatStorage={db:db,cache:cache,store:STORE,dbName:DB_NAME};
-      requestPersistentStorage();
-      return true;
     }).catch(function(err){
-      console.error('聊天数据存储初始化失败，已阻止空白初始化：',err);
+      console.error('高级存储初始化失败，保留原有浏览器存储方式：',err);
       window.__chatStorageReady=false;
       window.__chatStorageError=String(err&&err.message||err);
-      if(db){try{db.close()}catch(e){};db=null}
-      throw err;
     });
-  }
-  function showStorageBootBlock(err){
-    var message=String(err&&err.message||err||'未知错误');
-    window.__chatStorageReady=false;
-    window.__chatStorageBootBlocked=true;
-    var existing=document.getElementById('chatStorageRecoveryScreen');
-    if(existing)return;
-    var style=document.createElement('style');
-    style.textContent='#chatStorageRecoveryScreen{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#eef1f7,#e6e9f2);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#303545}#chatStorageRecoveryScreen .csr-card{width:min(100%,440px);padding:25px 21px;border:1px solid rgba(255,255,255,.9);border-radius:24px;background:rgba(255,255,255,.88);box-shadow:0 18px 55px rgba(35,45,75,.14)}#chatStorageRecoveryScreen h2{font-size:19px;margin:0 0 12px}#chatStorageRecoveryScreen p{font-size:14px;line-height:1.75;color:#626a7a;margin:9px 0}#chatStorageRecoveryScreen .csr-error{padding:10px 12px;background:#f2f3f7;border-radius:12px;font-size:12px;line-height:1.6;color:#6b5260;overflow-wrap:anywhere}#chatStorageRecoveryScreen button{width:100%;margin-top:15px;border:0;border-radius:14px;padding:13px;background:#665bd5;color:white;font-size:15px;font-weight:650}';
-    document.head.appendChild(style);
-    var screen=document.createElement('div');screen.id='chatStorageRecoveryScreen';
-    var card=document.createElement('div');card.className='csr-card';
-    var title=document.createElement('h2');title.textContent='暂时无法安全读取本地聊天数据';
-    var p1=document.createElement('p');p1.textContent='为了避免把可能仍然存在的角色和聊天记录当成空白数据，本页面已暂停启动。你的本地数据没有被此保护页面主动清除。';
-    var p2=document.createElement('p');p2.textContent='请不要清除 Safari 网站数据、不要卸载浏览器，也不要反复初始化网页。可以先关闭其他打开着的本网页标签，再点击下方按钮重新尝试。';
-    var detail=document.createElement('div');detail.className='csr-error';detail.textContent='检测信息：'+message;
-    var retry=document.createElement('button');retry.type='button';retry.textContent='重新尝试读取';retry.addEventListener('click',function(){window.location.reload()});
-    card.append(title,p1,p2,detail,retry);screen.appendChild(card);document.body.appendChild(screen);
   }
   function installNewSettingsRoutes(){
     var pageSpecs=[
@@ -8609,7 +8504,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
     }
   }
 
-  initStorage().then(runOriginalScripts,function(err){showStorageBootBlock(err)});
+  initStorage().then(runOriginalScripts);
 })();
 </script>
 
@@ -8854,7 +8749,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
 
     <h4>📌 聊天列表</h4>
     <ul>
-        <li>新增角色置顶功能，可将常用角色固定在聊天列表顶部。</li>
+        <li>新增角色置顶功能，长按角色消息卡即可。</li>
         <li>新增聊天列表卡片滑动动画，排序变化时平滑移动。</li>
         <li>调整最后聊天时间的位置，固定显示在卡片右上角。</li>
     </ul>
