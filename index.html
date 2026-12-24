@@ -6954,13 +6954,28 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .header.centered-top-bar .header-left,.header.centered-top-bar .header-right{display:contents!important}
 .header.centered-top-bar #aiAvatarBtn,.header.centered-top-bar #userAvatarBtn{display:none!important}
 .header.centered-top-bar #backBtn,.header.centered-top-bar #menuBtn{
-  position:relative!important;z-index:2!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;
-  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#111!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-}
-.header.centered-top-bar #backBtn{grid-column:1;font-size:29px!important;font-weight:300!important;line-height:1!important}
-.header.centered-top-bar #menuBtn{grid-column:3;gap:3px!important;font-size:0!important}
+  position:absolute!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:2!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#111!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  }
+.header.centered-top-bar #backBtn{left:12px!important;right:auto!important;font-size:29px!important;font-weight:300!important;line-height:1!important}
+.header.centered-top-bar #menuBtn{right:12px!important;left:auto!important;gap:3px!important;font-size:0!important}
 .header.centered-top-bar #menuBtn .menu-dot{display:block!important;width:4px!important;height:4px!important;min-width:4px!important;min-height:4px!important;flex:0 0 4px!important;border-radius:50%!important;background:currentColor!important}
 .header.centered-top-bar .header-info{
   position:absolute!important;left:50%!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;
@@ -6971,13 +6986,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .header.centered-top-bar .header-info h2{max-width:100%!important;margin:0!important;color:#111!important;font-size:17px!important;font-weight:700!important;
   letter-spacing:.15px!important;line-height:1.25!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-.header.centered-top-bar #backBtn:active,.header.centered-top-bar #menuBtn:active{transform:scale(.92)!important}
+.header.centered-top-bar #backBtn:active,.header.centered-top-bar #menuBtn:active{transform:translateY(-50%) scale(.92)!important}
 .dark .header.centered-top-bar{background:#000!important;border-bottom-color:rgba(255,255,255,.10)!important}
 .dark .header.centered-top-bar #backBtn,.dark .header.centered-top-bar #menuBtn,.dark .header.centered-top-bar .header-info,.dark .header.centered-top-bar .header-info h2{color:#fff!important}
 body.centered-top-bar #chatPage > .chat-area{padding-top:14px!important}
 body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
 
-/* 无头像消息样式：保留第一版 iPhone 短信式布局与原有气泡颜色/文字颜色设置。 */
 body.sms-message-style .message:not(.action){position:relative!important;width:100%!important;max-width:100%!important;gap:0!important;padding:0 12px 16px!important;box-sizing:border-box!important;}
 body.sms-message-style .message .msg-avatar-wrap{display:contents!important;width:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important;}
 body.sms-message-style .message .msg-avatar-wrap .msg-avatar{display:none!important;}
@@ -6987,7 +7001,6 @@ body.sms-message-style .message .message-content-stack{width:fit-content!importa
 body.sms-message-style .message.user .message-content-stack{margin-left:auto!important;margin-right:0!important;align-items:flex-end!important;}
 body.sms-message-style .message.ai .message-content-stack{margin-left:0!important;margin-right:auto!important;align-items:flex-start!important;}
 body.sms-message-style .message .bubble{position:relative!important;box-sizing:border-box!important;max-width:100%!important;padding:10px 15px!important;border:0!important;border-radius:18px!important;box-shadow:0 1px 1px rgba(0,0,0,.08)!important;font-size:15px!important;line-height:1.48!important;overflow:visible!important;}
-/* 短信样式继续使用当前角色的气泡颜色变量；覆盖旧版暗色主题的固定背景，保证自定义底色/文字色在明暗模式下都生效。 */
 body.sms-message-style .message.ai .bubble:not(.hollow):not(.glass):not(.custom-bubble-image){background:var(--ai-bubble-bg)!important;color:var(--ai-bubble-text)!important;}
 body.sms-message-style .message.user .bubble:not(.hollow):not(.glass):not(.custom-bubble-image){background:var(--user-bubble-bg)!important;color:var(--user-bubble-text)!important;}
 body.sms-message-style .message.ai .bubble.hollow{background:transparent!important;color:var(--ai-bubble-text)!important;}
@@ -7010,7 +7023,6 @@ body.sms-message-style .sticker-message-row{justify-content:flex-end!important;}
 body.dark.sms-message-style .message .msg-avatar-wrap .msg-name,body.dark.sms-message-style .special-message-row .special-name{color:rgba(225,231,241,.72)!important;}
 body.dark.sms-message-style .message .msg-avatar-wrap .message-time,body.dark.sms-message-style .special-message-row .message-time{color:rgba(230,235,245,.62)!important;}
 
-/* 顶部样式面板：三枚按钮复用上传背景图的玻璃胶囊外观，并固定单行。 */
 #topBarStyleModal>.modal{width:min(92vw,440px)!important;max-height:86vh!important;overflow-y:auto!important}
 #topBarStyleModal .topbar-mode-row{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:8px!important;width:100%!important;margin:12px 0 16px!important}
 #topBarStyleModal .topbar-mode-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;width:0!important;min-width:0!important;min-height:30px!important;margin:0!important;padding:6px 4px!important;border-radius:999px!important;
@@ -7123,7 +7135,6 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
     var dark=document.body.classList.contains('dark');
     var back=document.getElementById('backBtn'),menu=document.getElementById('menuBtn'),title=document.querySelector('.header-info h2');
     if(currentStyle==='modern'){
-      // 普通「无头像」继续使用原来的磨砂胶囊标题，不铺整条背景，也不套用顶部颜色/透明度。
       header.style.setProperty('background','transparent','important');
       header.style.setProperty('background-image','none','important');
       header.style.setProperty('border','0','important');
@@ -7132,7 +7143,6 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
       header.style.setProperty('-webkit-backdrop-filter','none','important');
       return;
     }
-    // 有头像 / 备注居中：未自定义颜色时，浅色纯白、暗色纯黑；透明度 0% 为实色。
     var baseColor=topBarColor||(dark?'#000000':'#ffffff');
     var alpha=1-(Math.max(0,Math.min(100,topBarOpacity))/100);
     var rgba=colorToRgba(baseColor,alpha);
