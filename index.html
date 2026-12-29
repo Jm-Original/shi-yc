@@ -1181,7 +1181,7 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
     <button class="input-plus-btn" id="inputPlusBtn" aria-label="更多功能">＋</button>
     <div class="input-wrapper" id="inputWrapper">
       <div class="pending-image-preview" id="pendingImagePreview" style="display:none"></div>
-      <textarea id="messageInput" rows="1" placeholder="₊⁺✞ᜊ.输入消息.ᜊ✞"></textarea>
+      <textarea id="messageInput" rows="1" placeholder="输入消息"></textarea>
     </div>
     <button class="insert-separator-btn" id="insertSeparatorBtn" type="button" aria-label="插入分行标记" title="插入分行标记">|</button>
     <button class="send-btn" id="sendBtn">➤</button>
@@ -1537,7 +1537,7 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
     <label class="section-title">顶部布局</label>
     <div class="topbar-mode-row" id="topBarStyleSelect" role="group" aria-label="顶部布局">
       <button type="button" class="upload-btn topbar-mode-btn" id="topBarStyleHasAvatar" data-top-style="classic" aria-pressed="false">有头像</button>
-      <button type="button" class="upload-btn topbar-mode-btn" id="topBarStyleCentered" data-top-style="centered" aria-pressed="false">备注居中</button>
+      <button type="button" class="upload-btn topbar-mode-btn" id="topBarStyleCentered" data-top-style="centered" aria-pressed="false">仿V</button>
       <button type="button" class="upload-btn topbar-mode-btn" id="topBarStyleNoAvatar" data-top-style="modern" aria-pressed="true">无头像</button>
     </div>
     <div class="topbar-setting-block">
@@ -1614,7 +1614,7 @@ hr{border:none;border-top:1px solid #eee;margin:15px 0}
       <small id="pairedBubbleImageStatus">尚未上传成套图片，当前使用颜色气泡。</small>
       <div class="paired-bubble-preview" id="pairedBubblePreview" style="display:none">
         <div class="paired-bubble-preview-item"><span>你的气泡（上方）</span><img id="pairedUserBubblePreview" alt="你的气泡预览"></div>
-        <div class="paired-bubble-preview-item"><span>角色气泡（下方）</span><img id="pairedAiBubblePreview" alt="AI 气泡预览"></div>
+        <div class="paired-bubble-preview-item"><span>角色气泡（下方）</span><img id="pairedAiBubblePreview" alt="角色 气泡预览"></div>
       </div>
       <div class="v14-decoration-tools">
         <div class="v14-decoration-title">贴附装饰（独立图层）</div>
@@ -2234,7 +2234,7 @@ function renderContactList(){
   orderedSessions.forEach(function(sid){
     var cfg=getSessionConfig(sid);var hist=getSessionHistory(sid);
     var isGroup=cfg.type==='group';
-    var name=isGroup?formatGroupTitle(String(cfg.groupName||cfg.aiName||'群聊').trim()||'群聊'):(cfg.aiName||'AI 助手');
+    var name=isGroup?formatGroupTitle(String(cfg.groupName||cfg.aiName||'群聊').trim()||'群聊'):(cfg.aiName||'角色');
     var av=isGroup?(cfg.groupAvatar||'👥'):(cfg.aiAvatar||'🤖');
     var preview='开始聊天吧',lastChatRecord=null;
     for(var i=hist.length-1;i>=0;i--){
@@ -2612,6 +2612,20 @@ var appearanceModal=$('appearanceModal'),apiSettingsModal=$('apiSettingsModal'),
 var soundSettingsModal=$('soundSettingsModal');
 var aiNameDisplay=$('aiNameDisplay'),statusText=$('statusText');
 var aiAvatarBtn=$('aiAvatarBtn'),aiAvatarDisplay=$('aiAvatarDisplay');
+var headerTypingActive=false,headerTypingSavedTitle='';
+function setHeaderTypingState(active){
+  if(!aiNameDisplay)return;
+  active=!!active;
+  if(active){
+    if(!headerTypingActive)headerTypingSavedTitle=aiNameDisplay.textContent||'';
+    headerTypingActive=true;
+    aiNameDisplay.textContent='正在输入中…';
+  }else if(headerTypingActive){
+    headerTypingActive=false;
+    aiNameDisplay.textContent=headerTypingSavedTitle||aiNameDisplay.textContent;
+    headerTypingSavedTitle='';
+  }
+}
 var userAvatarBtn=$('userAvatarBtn');
 
 function loadCurrentSession(){
@@ -2619,7 +2633,7 @@ function loadCurrentSession(){
   sessionType=cfg.type||'private';
   document.body.classList.toggle('private-chat',sessionType!=='group');
   document.body.classList.toggle('group-chat',sessionType==='group');
-  aiName=cfg.aiName||'AI 助手';aiGender=cfg.aiGender||'male';aiPersona=cfg.aiPersona||'';worldSetting=cfg.worldSetting||'';
+  aiName=cfg.aiName||'﹋o﹋';aiGender=cfg.aiGender||'male';aiPersona=cfg.aiPersona||'';worldSetting=cfg.worldSetting||'';
 aiSpeechStyle=cfg.aiSpeechStyle||'';aiCatchphrase=cfg.aiCatchphrase||'';
   userPersona=cfg.userPersona||'';userGender=cfg.userGender||'male';userAvatar=cfg.userAvatar||'😊';aiAvatar=cfg.aiAvatar||'🤖';
   bgImage=cfg.bgImage||'';bgOpacity=cfg.bgOpacity!=null?Number(cfg.bgOpacity):0.3;
@@ -2647,6 +2661,7 @@ aiSpeechStyle=cfg.aiSpeechStyle||'';aiCatchphrase=cfg.aiCatchphrase||'';
     }
   });
   if(normalizedHistory)saveCurrentHistory(chatHistory);
+  setHeaderTypingState(false);
   if(sessionType==='group'){aiNameDisplay.textContent=formatGroupTitle(groupName||aiName||'群聊');aiAvatar=groupAvatar}
   else{aiNameDisplay.textContent=aiName}
   applyBgImage();applyBgOpacity();applyAllBubbleColors();updateAvatars();
@@ -3003,6 +3018,7 @@ async function callAI(){
     apiSettingsModal.classList.add('show');alert('请先设置 API Key');return;
   }
   isRequestingAI=true;
+  setHeaderTypingState(true);
   sendBtn.disabled=true;if(statusText) statusText.textContent='输入中...';
   var td=document.createElement('div');td.className='message ai';td.id='typingIndicator';
   var avSrc=aiAvatar;
@@ -3223,7 +3239,7 @@ var replySegments = rawSegments.filter(function(s) {
     }
   }
   if(requestResetVersion===conversationResetVersion){
-    sendBtn.disabled=false;isRequestingAI=false;if(statusText)statusText.textContent='在线';
+    sendBtn.disabled=false;isRequestingAI=false;setHeaderTypingState(false);if(statusText)statusText.textContent='在线';
   }
   }
 
@@ -7092,7 +7108,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   if(!header||!avatar||!hasAvatarBtn||!centeredBtn||!noAvatarBtn||!topBarModal)return;
 
   var currentStyle='modern';
-  var topBarOpacity=0;
+  var topBarOpacity=38;
   var topBarOpacityCustomized=false;
   var topBarColor='';
   var messageStyle='avatars';
@@ -7125,7 +7141,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   }
   function resetHeaderInlineStyles(){
     header.style.removeProperty('background');header.style.removeProperty('background-color');header.style.removeProperty('background-image');
-    header.style.removeProperty('color');header.style.removeProperty('border-bottom-color');
+    header.style.removeProperty('color');header.style.removeProperty('border-bottom-color');header.style.removeProperty('--chat-topbar-alpha');
     [document.getElementById('backBtn'),document.getElementById('menuBtn')].forEach(function(el){if(!el)return;['color','background','border','box-shadow'].forEach(function(k){el.style.removeProperty(k)});});
     var title=document.querySelector('.header-info h2');if(title)title.style.removeProperty('color');
     document.querySelectorAll('#menuBtn .menu-dot').forEach(function(dot){dot.style.removeProperty('background-color')});
@@ -7144,12 +7160,20 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
       return;
     }
     var baseColor=topBarColor||(dark?'#000000':'#ffffff');
-    var alpha=1-(Math.max(0,Math.min(100,topBarOpacity))/100);
+    /* 滑块表示透明程度：0%=不透明，100%=完全透出聊天背景。 */
+    var transparency=Math.max(0,Math.min(100,Number(topBarOpacity)||0));
+    var alpha=1-(transparency/100);
     var rgba=colorToRgba(baseColor,alpha);
     var foreground=getContrastText(baseColor);
-    header.style.setProperty('background',rgba,'important');
+    header.style.setProperty('--chat-topbar-alpha',String(alpha));
+    header.style.setProperty('background-color',rgba,'important');
     header.style.setProperty('background-image','none','important');
-    header.style.setProperty('border-bottom-color',dark?'rgba(255,255,255,.10)':'rgba(0,0,0,.07)','important');
+    header.style.setProperty('background',rgba,'important');
+    var blurAmount=(18*alpha).toFixed(1);
+    var borderAlpha=(0.10*alpha).toFixed(3);
+    header.style.setProperty('border-bottom-color',dark?'rgba(255,255,255,'+borderAlpha+')':'rgba(0,0,0,'+borderAlpha+')','important');
+    header.style.setProperty('backdrop-filter','blur('+blurAmount+'px) saturate(155%)','important');
+    header.style.setProperty('-webkit-backdrop-filter','blur('+blurAmount+'px) saturate(155%)','important');
     if(currentStyle==='centered'){
       [back,menu].forEach(function(el){if(el){el.style.setProperty('color',foreground,'important');el.style.setProperty('background','transparent','important');el.style.setProperty('border','0','important');el.style.setProperty('box-shadow','none','important');}});
     }else{
@@ -7158,17 +7182,31 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
     if(title)title.style.setProperty('color',foreground,'important');
     document.querySelectorAll('#menuBtn .menu-dot').forEach(function(dot){dot.style.setProperty('background-color',foreground,'important')});
   }
+  function updateVBottomActions(){
+    var input=document.getElementById('messageInput');
+    var plus=document.getElementById('inputPlusBtn');
+    var send=document.getElementById('sendBtn');
+    if(!input||!plus||!send)return;
+    var hasText=String(input.value||'').trim().length>0;
+    var enabled=document.body.classList.contains('v-bottom-style');
+    plus.classList.toggle('v-bottom-action-hidden',enabled&&hasText);
+    send.classList.toggle('v-bottom-action-hidden',enabled&&!hasText);
+  }
+  var vBottomInput=document.getElementById('messageInput');
+  if(vBottomInput)vBottomInput.addEventListener('input',updateVBottomActions);
+
   function applyTopBarStyle(style,save){
     currentStyle=normalizeStyle(style);
     header.classList.remove('liquid-top-bar','centered-top-bar');
     document.body.classList.toggle('classic-top-bar',currentStyle==='classic');
     document.body.classList.toggle('centered-top-bar',currentStyle==='centered');
+    document.body.classList.toggle('v-bottom-style',currentStyle==='centered');
     if(currentStyle==='modern')header.classList.add('liquid-top-bar');
     if(currentStyle==='centered')header.classList.add('centered-top-bar');
     if(currentStyle==='classic'){avatar.style.removeProperty('display');avatar.removeAttribute('aria-hidden');}
     else{avatar.style.setProperty('display','none','important');avatar.setAttribute('aria-hidden','true');}
     window.__topBarStyleCurrent=currentStyle;window.__topBarOpacity=topBarOpacity;window.__topBarOpacityCustomized=topBarOpacityCustomized;window.__topBarColor=topBarColor;
-    updateButtons();applyHeaderColor();
+    updateButtons();applyHeaderColor();updateVBottomActions();
     if(save&&currentSessionId&&typeof saveCurrentSessionState==='function')saveCurrentSessionState();
     return currentStyle;
   }
@@ -7200,11 +7238,11 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   var autoColorBtn=document.getElementById('topBarAutoColorBtn');
   if(autoColorBtn)autoColorBtn.addEventListener('click',function(){topBarColor='';if(colorInput)colorInput.value='';saveTopBarControlChange();});
   var restoreBtn=document.getElementById('topBarRestoreBtn');
-  if(restoreBtn)restoreBtn.addEventListener('click',function(){topBarColor='';topBarOpacity=0;topBarOpacityCustomized=false;if(colorInput)colorInput.value='';updateButtons();saveTopBarControlChange();});
+  if(restoreBtn)restoreBtn.addEventListener('click',function(){topBarColor='';topBarOpacity=38;topBarOpacityCustomized=false;if(colorInput)colorInput.value='';updateButtons();saveTopBarControlChange();});
 
   var menuTopBar=document.getElementById('menuTopBarStyle');
   if(menuTopBar)menuTopBar.addEventListener('click',function(){
-    var cfg=getCurrentConfig()||{};topBarOpacity=Number.isFinite(Number(cfg.topBarOpacity))?Math.max(0,Math.min(100,Number(cfg.topBarOpacity))):0;topBarOpacityCustomized=cfg.topBarOpacityCustomized===true;
+    var cfg=getCurrentConfig()||{};topBarOpacityCustomized=cfg.topBarOpacityCustomized===true;topBarOpacity=topBarOpacityCustomized&&Number.isFinite(Number(cfg.topBarOpacity))?Math.max(0,Math.min(100,Number(cfg.topBarOpacity))):38;
     topBarColor=String(cfg.topBarColor||'');updateButtons();menuModal.classList.remove('show');topBarModal.classList.add('show');topBarModal.setAttribute('aria-hidden','false');
   });
   topBarModal.addEventListener('click',function(e){if(e.target===topBarModal){topBarModal.classList.remove('show');topBarModal.setAttribute('aria-hidden','true');}});
@@ -7216,15 +7254,15 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   var oldLoadForTopBar=loadCurrentSession;
   loadCurrentSession=function(){
     var result=oldLoadForTopBar.apply(this,arguments);var cfg=getCurrentConfig()||{};
-    topBarOpacity=Number.isFinite(Number(cfg.topBarOpacity))?Math.max(0,Math.min(100,Number(cfg.topBarOpacity))):0;
     topBarOpacityCustomized=cfg.topBarOpacityCustomized===true;
+    topBarOpacity=topBarOpacityCustomized&&Number.isFinite(Number(cfg.topBarOpacity))?Math.max(0,Math.min(100,Number(cfg.topBarOpacity))):38;
     topBarColor=String(cfg.topBarColor||'');
     var style=normalizeStyle(cfg.topBarStyle||legacyStyle);applyTopBarStyle(style,false);
     setMessageStyle(cfg.messageStyle==='sms'?'sms':'avatars',false);
     return result;
   };
   var currentCfg=getCurrentConfig()||{};
-  topBarOpacity=Number.isFinite(Number(currentCfg.topBarOpacity))?Math.max(0,Math.min(100,Number(currentCfg.topBarOpacity))):0;topBarOpacityCustomized=currentCfg.topBarOpacityCustomized===true;
+  topBarOpacityCustomized=currentCfg.topBarOpacityCustomized===true;topBarOpacity=topBarOpacityCustomized&&Number.isFinite(Number(currentCfg.topBarOpacity))?Math.max(0,Math.min(100,Number(currentCfg.topBarOpacity))):38;
   topBarColor=String(currentCfg.topBarColor||'');
   applyTopBarStyle(normalizeStyle(currentCfg.topBarStyle||legacyStyle),false);
   setMessageStyle(currentCfg.messageStyle==='sms'?'sms':'avatars',false);
@@ -8061,6 +8099,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
     if(sid!==currentSessionId)return;
     var busy=!!manualChatInFlight[sid]||!!proactiveInFlight[sid];
     isRequestingAI=busy;
+    setHeaderTypingState(busy);
     if(sendBtn)sendBtn.disabled=busy;
     if(statusText)statusText.textContent=busy?'输入中...':'在线';
   }
@@ -8132,6 +8171,7 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
     var missing=[];if(typeof apiKey==='undefined'||!apiKey||!String(apiKey).trim())missing.push('API Key');if(typeof apiBaseUrl==='undefined'||!apiBaseUrl||!String(apiBaseUrl).trim())missing.push('接口地址');if(typeof model==='undefined'||!model||!String(model).trim())missing.push('模型');
     if(missing.length){setProactiveStatus(sid,'API 配置不完整，缺少：'+missing.join('、')+'。','error');var retryCfg=getSessionConfig(sid);retryCfg.proactiveNextAt=Date.now()+Math.min(5,st.interval)*60000;saveSessionConfig(sid,retryCfg);return;}
     setProactiveStatus(sid,'正在请求 API……','request');
+    if(sid===currentSessionId&&byId('chatPage')&&byId('chatPage').style.display!=='none')setHeaderTypingState(true);
     try{
       var messages=buildSessionRequestMessages(sid,history,cfg,st,'proactive'),endpoint=apiBaseUrl;
       if(!/\/chat\/completions$/i.test(endpoint))endpoint=endpoint.replace(/\/+$/,'')+'/chat/completions';
@@ -8153,6 +8193,8 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
       var reason=String(error&&error.message||error||'未知错误').slice(0,260);setProactiveStatus(sid,reason,'error');
       var errorCfg=getSessionConfig(sid);errorCfg.proactiveNextAt=Date.now()+Math.max(1,Math.min(5,Number(errorCfg.proactiveMessageIntervalMinutes)||5))*60000;saveSessionConfig(sid,errorCfg);
       console.warn('角色主动消息未能发送：',sid,error);
+    }finally{
+      if(sid===currentSessionId)setHeaderTypingState(false);
     }
   }
   function tryProactiveMessage(){
@@ -9064,68 +9106,6 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
 }
 </style>
   
-<div id="updateNoticeModal" class="update-notice-overlay">
-  <div class="update-notice-box">
-
-    <div class="update-notice-top">
-      <span>更新</span>
-      <span class="update-notice-tag">NEW</span>
-    </div>
-
-    <h2>新增功能</h2>
-
-
-<div class="update-notice-content">
-
-    <h4>🧭 顶部样式</h4>
-    <ul>
-        <li>顶部样式新增「有头像」「备注居中」「无头像」三种布局，可根据喜好自由切换。</li>
-        <li>「备注居中」采用微信、QQ 风格的导航栏布局，角色备注居中显示，左右保留返回和菜单按钮。</li>
-        <li>支持自定义顶部背景颜色与透明度，并可自动适配浅色和暗色模式。</li>
-    </ul>
-
-    <h4 style="margin-top:16px;">💬 消息样式</h4>
-    <ul>
-        <li>新增无头像消息样式，采用 iPhone 短信风格的左右气泡布局。</li>
-        <li>顶部样式与消息样式分开设置，可以自由搭配。</li>
-        <li>支持按角色独立保存样式设置。</li>
-    </ul>
-
-    <h4 style="margin-top:16px;">🎨 颜色自定义</h4>
-    <ul>
-        <li>支持自定义双方消息气泡的背景颜色和文字颜色。</li>
-        <li>优化暗色模式下的颜色设置，开启暗色模式后也可以自由调整气泡颜色。</li>
-        <li>优化颜色预览效果，设置预览与实际聊天气泡保持一致。</li>
-    </ul>
-
-    <h2 style="margin-top:20px;">之前更新</h2>
-
-    <ul>
-        <li>聊天列表与角色置顶</li>
-        <li>角色拉黑功能</li>
-        <li>字体设置</li>
-        <li>角色主动消息</li>
-        <li>聊天时间显示</li>
-        <li>世界书管理与搜索</li>
-        <li>聊天记录搜索</li>
-    </ul>
-
-    <div style="text-align:center; margin-top:24px; padding:16px 0;">
-        <p>感谢使用，祝你聊天愉快！</p>
-    </div>
-
-</div>
-
-
-    <label class="update-notice-check">
-      <input type="checkbox" id="updateNoticeNoToday">
-      <span>今日不再提示</span>
-    </label>
-
-    <button id="updateNoticeConfirm" type="button">我知道啦</button>
-
-  </div>
-</div>
 <style id="font-settings-styles">
   body[data-app-font-mode="system"]{--app-global-font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-family:var(--app-global-font-family)!important;font-weight:400!important}
   body[data-app-font-mode="normal"]{--app-global-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-family:var(--app-global-font-family)!important;font-weight:700!important;font-synthesis:weight!important}
@@ -9169,6 +9149,84 @@ body.classic-top-bar #chatPage > .chat-area{padding-top:17px!important;}
   .dark .font-preview-sample{background:rgba(12,18,29,.32);color:#e8edf5}
   .dark .font-preview-sample small{color:#aab5c5}
   .dark .font-remove-button,.dark .font-reset-button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#c1cada}
+
+
+body.v-bottom-style .input-area{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;left:0!important;right:0!important;align-self:stretch!important;
+  flex-shrink:0!important;display:flex!important;align-items:center!important;gap:8px!important;
+  padding:8px 12px calc(8px + var(--safe-bottom))!important;
+  background:#f7f7f7!important;background-image:none!important;
+  border:0!important;border-top:1px solid #e7e7e7!important;border-radius:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.v-bottom-style .input-wrapper{order:1!important;}
+body.v-bottom-style .input-plus-btn{order:2!important;}
+body.v-bottom-style .insert-separator-btn{order:3!important;}
+body.v-bottom-style .send-btn{order:4!important;}
+body.v-bottom-style .input-plus-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:38px!important;min-width:38px!important;height:38px!important;flex:0 0 38px!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:#333!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  font-size:28px!important;font-weight:400!important;line-height:1!important;
+}
+body.v-bottom-style .input-wrapper{
+  flex:1 1 0!important;min-width:0!important;min-height:38px!important;height:auto!important;
+  padding:0 12px!important;border:1px solid #e0e0e0!important;border-radius:6px!important;
+  background:#fff!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  display:flex!important;align-items:center!important;
+}
+body.v-bottom-style #messageInput{
+  width:100%!important;min-width:0!important;max-width:100%!important;min-height:22px!important;
+  padding:7px 0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:#111!important;font-size:15px!important;line-height:1.45!important;outline:none!important;
+}
+body.v-bottom-style #messageInput::placeholder{color:#999!important;font-size:15px!important;letter-spacing:0!important;}
+body.v-bottom-style .insert-separator-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:38px!important;min-width:38px!important;height:38px!important;flex:0 0 38px!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:#555!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-size:19px!important;
+}
+body.v-bottom-style .send-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:58px!important;height:38px!important;min-height:38px!important;flex:0 0 auto!important;
+  padding:0 14px!important;border:0!important;border-radius:6px!important;
+  background:#07c160!important;color:#fff!important;box-shadow:none!important;
+  font-size:0!important;line-height:1!important;position:relative!important;
+}
+body.v-bottom-style .send-btn::before{content:none!important;}
+body.v-bottom-style .send-btn::after{content:'发送';font-family:inherit!important;font-size:14px!important;font-weight:500!important;line-height:1!important;color:#fff!important;}
+body.v-bottom-style .send-btn:active{transform:none!important;opacity:.85!important;}
+body.v-bottom-style .v-bottom-action-hidden{display:none!important;}
+body.dark.v-bottom-style .input-area{background:#202124!important;border-top-color:#202124!important;}
+body.dark.v-bottom-style .input-plus-btn{color:#e7e7e7!important;border:0!important;background:transparent!important;}
+body.dark.v-bottom-style .input-wrapper{background:#2b2d31!important;border-color:#44474e!important;}
+body.dark.v-bottom-style #messageInput{color:#f2f2f2!important;}
+body.dark.v-bottom-style #messageInput::placeholder{color:#969ba5!important;}
+body.dark.v-bottom-style .insert-separator-btn{color:#d5d7dc!important;border:0!important;background:transparent!important;}
+body.dark.v-bottom-style .send-btn{background:#07a956!important;color:#fff!important;}
+
+
+/* 有头像：导航栏悬浮覆盖在消息区上方，消息可从透明/半透明导航栏后方滚过。 */
+body.classic-top-bar #chatPage{position:relative!important;overflow:hidden!important;}
+body.classic-top-bar #chatPage > .header{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important;
+  z-index:30!important;flex-shrink:0!important;
+  background-color:rgba(255,255,255,var(--chat-topbar-alpha,.62))!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:blur(calc(18px * var(--chat-topbar-alpha,.62))) saturate(155%)!important;
+  backdrop-filter:blur(calc(18px * var(--chat-topbar-alpha,.62))) saturate(155%)!important;
+}
+body.dark.classic-top-bar #chatPage > .header{
+  background-color:rgba(0,0,0,var(--chat-topbar-alpha,.62))!important;
+}
+body.classic-top-bar #chatPage > .chat-area{
+  flex:1 1 auto!important;min-height:0!important;height:100%!important;
+  padding-top:calc(74px + env(safe-area-inset-top))!important;
+  scroll-padding-top:calc(74px + env(safe-area-inset-top))!important;
+}
 </style>
 </body>
 </html>
